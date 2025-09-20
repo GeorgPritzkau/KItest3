@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>KI-Explorer Quiz (30 Fragen)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f2027;
+      background: linear-gradient(to right, #2c5364, #203a43, #0f2027);
+      color: #fff;
+      text-align: center;
+      padding: 40px;
+    }
+    .quiz-box {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 20px;
+      max-width: 700px;
+      margin: auto;
+      box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    }
+    button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #1abc9c;
+      color: white;
+      transition: 0.3s;
+    }
+    button:hover { background: #16a085; }
+    #result { font-size: 20px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="quiz-box">
+    <h1>KI-Explorer Quiz (30 Fragen)</h1>
+    <p id="question"></p>
+    <div id="answers"></div>
+    <p id="result"></p>
+    <button id="next" style="display:none">Nächste Frage</button>
+  </div>
+
+  <script>
+    const quiz = [
+      ["Welches Tool gehört in die Kategorie Bilderstellung?", ["ChatGPT", "Midjourney", "Speechify", "Wolfram Alpha"], 1],
+      ["Welches Tool wird für Text-zu-Sprache genutzt?", ["Speechify", "Midjourney", "ChatGPT", "Grammarly"], 0],
+      ["Welches Tool ist spezialisiert auf Mathematik?", ["Claude", "DeepL Write", "Wolfram Alpha", "Canva"], 2],
+      ["Welches Tool ist für Schreibstil-Verbesserung bekannt?", ["Grammarly", "ChatGPT", "Pika Labs", "Runway"], 0],
+      ["Welches Tool erzeugt KI-Videos?", ["Synthesia", "ChatGPT", "Gemini", "DeepL"], 0],
+      ["Welcher Prompt ist ein Informations-Prompt?", ["Erkläre die Fotosynthese", "Schreibe ein Gedicht", "Erstelle Gliederung", "Du bist Lehrer"], 0],
+      ["Welcher Prompt ist ein Kreativer Prompt?", ["Schreibe eine Kurzgeschichte über eine Katze im Weltall", "Übersetze diesen Text", "Erkläre Brüche", "Formuliere einfacher"], 0],
+      ["Welcher Prompt ist ein Rollen-Prompt?", ["Du bist ein Nachhilfelehrer", "Erkläre die Fotosynthese", "Schreibe ein Gedicht", "Fasse zusammen"], 0],
+      ["Welcher Prompt ist ein Struktur-Prompt?", ["Gliederung für ein Referat", "Übersetze ins Englische", "Schreibe Gedicht", "Du bist Anwalt"], 0],
+      ["Welcher Prompt ist ein Anweisungs-Prompt?", ["Formuliere Text um", "Erkläre Erneuerbare", "Schreibe Geschichte", "Gliederung erstellen"], 0],
+      ["Welche ist eine Chance von KI?", ["Zeitersparnis", "Immer Wahrheit", "Keine Bias", "Null Stromverbrauch"], 0],
+      ["Welche ist KEINE Chance von KI?", ["Barrierefreiheit", "Kreativität", "Fehlinformationen", "Individualisierung"], 2],
+      ["Welche Chance unterstützt inklusives Lernen?", ["Bias", "Barrierefreiheit", "Fehlinfo", "CO2-Ausstoß"], 1],
+      ["Welche Chance hilft beim Brainstorming?", ["Ideenfindung", "Fehlinformation", "Abhängigkeit", "Bias"], 0],
+      ["Welche Chance hat direkten Bezug zu Lernhilfe?", ["Individualisierung", "Umwelteinfluss", "Halluzinationen", "Bias"], 0],
+      ["Welches Risiko betrifft falsche Fakten?", ["Fehlinformationen", "Kreativität", "Zeitersparnis", "Barrierefreiheit"], 0],
+      ["Welches Risiko betrifft Vorurteile in Daten?", ["Bias", "Barrierefreiheit", "Individualisierung", "Kreativität"], 0],
+      ["Welches Risiko betrifft persönlichen Schutz?", ["Datenschutz", "Ideenfindung", "Kreativität", "Zeitersparnis"], 0],
+      ["Welches Risiko betrifft Umwelt?", ["Umwelteinfluss", "Barrierefreiheit", "Bias", "Zeitersparnis"], 0],
+      ["Welches Risiko betrifft Selbstständigkeit?", ["Abhängigkeit", "Ideenfindung", "Individualisierung", "Barrierefreiheit"], 0],
+      ["Was bedeutet KI?", ["Künstliche Intelligenz", "Kognitive Information", "Kreative Innovation", "Keine Idee"], 0],
+      ["Welche Sprache versteht ChatGPT primär?", ["Nur Englisch", "Nur Deutsch", "Mehrere Sprachen", "Nur Französisch"], 2],
+      ["Welches ist ein bekanntes Bild-KI-Tool?", ["Midjourney", "Speechify", "Grammarly", "DeepL"], 0],
+      ["Welches ist ein Risiko beim Prompting?", ["Unpräzise Eingaben", "Immer richtig", "Bias ausgeschlossen", "Keine Fehler"], 0],
+      ["Was ist ein guter Prompt?", ["Präzise & mit Kontext", "Sehr kurz ohne Infos", "Ohne Zielgruppe", "Ohne Beispiele"], 0],
+      ["Welche KI hilft beim wissenschaftlichen Recherchieren?", ["Elicit", "Runway", "Pika Labs", "Midjourney"], 0],
+      ["Welches Tool nutzt man für Design & Präsentationen?", ["Canva Magic Studio", "DeepL", "Claude", "Whisper"], 0],
+      ["Was macht ein Text-zu-Sprache-Tool?", ["Vorlesen von Texten", "Übersetzen", "Bilder erstellen", "Daten speichern"], 0],
+      ["Was ist eine Gefahr bei unkritischer KI-Nutzung?", ["Abhängigkeit", "Barrierefreiheit", "Ideenfindung", "Individualisierung"], 0],
+      ["Welche Technik steckt hinter KI-Bildern?", ["Neuronale Netze", "Papierdruck", "Fotografie", "Handzeichnen"], 0]
+    ];
+
+    let current = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const resultEl = document.getElementById("result");
+    const nextBtn = document.getElementById("next");
+
+    function loadQuestion() {
+      const q = quiz[current];
+      questionEl.textContent = q[0];
+      answersEl.innerHTML = "";
+      resultEl.textContent = "";
+      q[1].forEach((answer, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = answer;
+        btn.onclick = () => checkAnswer(i);
+        answersEl.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(i) {
+      const q = quiz[current];
+      if (i === q[2]) {
+        resultEl.textContent = "✅ Richtig!";
+        score++;
+      } else {
+        resultEl.textContent = "❌ Falsch! Richtige Antwort: " + q[1][q[2]];
+      }
+      nextBtn.style.display = "block";
+      Array.from(answersEl.children).forEach(b => b.disabled = true);
+    }
+
+    nextBtn.onclick = () => {
+      current++;
+      if (current < quiz.length) {
+        loadQuestion();
+        nextBtn.style.display = "none";
+      } else {
+        questionEl.textContent = "Spiel beendet!";
+        answersEl.innerHTML = "";
+        resultEl.textContent = `Dein Ergebnis: ${score} von ${quiz.length} Punkten.`;
+        nextBtn.style.display = "none";
+      }
+    };
+
+    loadQuestion();
+  </script>
+</body>
+</html>
